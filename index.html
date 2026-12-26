@@ -52,7 +52,7 @@
       z-index: 30;
       background: var(--primary);
       color: #fff;
-      padding: 14px 16px 12px;
+      padding: max(9vh, calc(env(safe-area-inset-top, 0px) + 44px)) 16px 14px;
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
     }
 
@@ -835,7 +835,7 @@
       background: var(--surface);
       width: 100%;
       max-width: 540px;
-      max-height: 92vh;
+      max-height: 85vh;
       overflow-y: auto;
       border-radius: 22px 22px 0 0;
       padding: 18px 18px calc(20px + var(--safe-bottom));
