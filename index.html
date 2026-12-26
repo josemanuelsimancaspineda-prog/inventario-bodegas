@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bodegas" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <title>Inventario de Bodegas</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #0f172a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --success-soft: #dcfce7;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --radius: 16px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: calc(92px + var(--safe-bottom));
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      font-size: 17px;
+      margin: 0;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand small {
+      display: block;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .icon-btn:active { transform: scale(0.97); }
+    .icon-btn.syncing { opacity: 0.7; pointer-events: none; }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      display: inline-block;
+    }
+    .status-dot.cloud { background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+    .status-dot.pending { background: #f59e0b; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25); }
+    .status-dot.local { background: #94a3b8; }
+
+    /* Container */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 14px 20px;
+    }
+
+    /* Search & Filter */
+    .search-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 15px;
+      color: var(--text);
+      outline: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 0 8px;
+      scrollbar-width: none;
+      margin-bottom: 8px;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+
+    .chip {
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .chip .count {
+      font-size: 11px;
+      background: rgba(15, 23, 42, 0.08);
+      padding: 1px 7px;
+      border-radius: 999px;
+    }
+    .chip.active .count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    /* Summary bar */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+
+    .stat-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.1;
+    }
+
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+      font-weight: 600;
+    }
+
+    /* Banner aviso modo local */
+    .cloud-banner {
+      background: var(--accent-soft);
+      border: 1px solid #bfdbfe;
+      color: #1e3a8a;
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .cloud-banner button {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Grid de productos */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-main {
+      display: flex;
+      gap: 12px;
+      padding: 12px;
+      align-items: stretch;
+    }
+
+    .thumb-wrap {
+      width: 96px;
+      height: 96px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #e2e8f0;
+      flex-shrink: 0;
+      position: relative;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      font-size: 28px;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .bodega-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      color: #1d4ed8;
+      background: #eff6ff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      max-width: 160px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sync-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .sync-badge.synced { background: var(--success-soft); color: var(--success); }
+    .sync-badge.pending { background: var(--warn-soft); color: var(--warn); }
+    .sync-badge.local { background: #e2e8f0; color: #475569; }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 5px 0 3px;
+      color: var(--text);
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .item-loc {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .qty-control {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .qty-control button {
+      width: 32px;
+      height: 30px;
+      border: none;
+      background: transparent;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      cursor: pointer;
+    }
+    .qty-control button:active { background: #e2e8f0; }
+
+    .qty-control span {
+      min-width: 36px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .card-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .mini-btn.loc-btn { color: #0369a1; border-color: #bae6fd; background: #f0f9ff; }
+    .mini-btn.del-btn { color: var(--danger); border-color: #fecaca; background: #fff5f5; }
+
+    /* Empty state */
+    .empty {
+      text-align: center;
+      padding: 46px 20px;
+      background: var(--surface);
+      border: 1px dashed #cbd5e1;
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    .empty .big-emoji { font-size: 42px; margin-bottom: 10px; }
+    .empty h3 { margin: 0 0 6px; color: var(--text); font-size: 17px; }
+    .empty p { margin: 0; font-size: 14px; }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: 18px;
+      bottom: calc(74px + var(--safe-bottom));
+      z-index: 35;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(37, 99, 235, 0.38);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .fab:active { transform: scale(0.96); }
+
+    /* Bottom nav */
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 8px calc(8px + var(--safe-bottom));
+    }
+
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      padding: 4px 16px;
+      border-radius: 10px;
+    }
+    .nav-item .nav-ico { font-size: 19px; line-height: 1; }
+    .nav-item.active { color: var(--accent); background: var(--accent-soft); }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 640px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal {
+      background: var(--surface);
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(20px + var(--safe-bottom));
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.2);
+    }
+
+    @media (min-width: 640px) {
+      .modal { border-radius: 20px; padding: 22px; }
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: #f1f5f9;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    /* Form elements */
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .field input[type="text"],
+    .field input[type="number"],
+    .field input[type="url"],
+    .field select {
+      width: 100%;
+      padding: 12px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      background: var(--surface-2);
+      color: var(--text);
+      outline: none;
+    }
+    .field input:focus, .field select:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .row-inline {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-secondary {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+    .btn-primary:active { background: var(--accent-hover); }
+
+    .btn-outline-accent {
+      border: 1.5px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Camera capture box */
+    .photo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .photo-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      background: var(--surface-2);
+      padding: 10px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 146px;
+    }
+
+    .photo-box.has-img {
+      border-style: solid;
+      border-color: var(--accent);
+      padding: 6px;
+    }
+
+    .photo-box img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    .photo-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .photo-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .cam-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .gal-btn {
+      background: #e2e8f0;
+      color: var(--text);
+      border: none;
+      border-radius: 9px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rm-photo {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .qty-big {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-big button {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 22px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qty-big input {
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* Bodegas / Resumen view */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow);
+    }
+    .panel h3 { margin: 0 0 10px; font-size: 16px; }
+
+    .bodega-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+    }
+    .bodega-row:last-child { border-bottom: none; }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.92);
+      z-index: 80;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 12px;
+      object-fit: contain;
+    }
+    .lightbox-caption {
+      color: #fff;
+      margin-top: 12px;
+      text-align: center;
+      font-size: 15px;
+      font-weight: 600;
+    }
+    .lightbox-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s;
+      z-index: 90;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Print / PDF styles */
+    @media print {
+      .topbar, .search-box, .chips, .cloud-banner, .fab, .bottom-nav, .card-btns, .qty-control button { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; }
+      .grid { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <div class="brand-icon">📦</div>
+        <div>
+          <h1>Inventario Bodegas</h1>
+          <small id="cloudStatusText">Modo local (sin nube aún)</small>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="icon-btn" id="syncBtn" title="Sincronizar con Google Sheets">
+          <span class="status-dot local" id="statusDot"></span>
+          <span id="syncBtnLabel">Sincronizar</span>
+        </button>
+        <button class="icon-btn" id="openCloudBtn" title="Configurar Google Sheets">⚙️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- VISTA 1: INVENTARIO -->
+    <section id="view-inventario" class="view active">
+      <div class="cloud-banner" id="cloudBanner" style="display:none;">
+        <div>
+          <strong>Nube opcional:</strong> Conecta Google Sheets desde ⚙️ cuando quieras subir todo tu inventario.
+        </div>
+        <button id="bannerConnectBtn">Conectar</button>
+      </div>
+
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="search" id="searchInput" placeholder="Buscar producto, bodega o ubicación..." />
+      </div>
+
+      <div class="chips" id="bodegaChips"></div>
+
+      <div class="stats-bar">
+        <div class="stat-card">
+          <div class="stat-val" id="statItems">0</div>
+          <div class="stat-lbl">Productos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statUnits">0</div>
+          <div class="stat-lbl">Unidades</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="statBodegas">0</div>
+          <div class="stat-lbl">Bodegas</div>
+        </div>
+      </div>
+
+      <div id="itemsContainer"></div>
+    </section>
+
+    <!-- VISTA 2: BODEGAS Y EXPORTACIÓN -->
+    <section id="view-bodegas" class="view">
+      <div class="panel">
+        <h3>🏢 Mis Bodegas</h3>
+        <div class="row-inline" style="margin-bottom: 12px;">
+          <input type="text" id="newBodegaInput" placeholder="Ej. Bodega Norte, Garaje, Planta 2..." style="flex:1; padding:11px 12px; border:1px solid var(--border); border-radius:12px; font-size:14px;" />
+          <button class="btn-secondary" id="addBodegaBtn">+ Crear</button>
+        </div>
+        <div id="bodegasList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>📊 Exportar Inventario Automático</h3>
+        <p style="font-size:13px; color:var(--muted); margin-top:0;">Descarga tu inventario organizado por bodega en un toque.</p>
+        <div class="export-grid">
+          <button class="btn-outline-accent" id="exportCsvBtn">📥 Excel (CSV)</button>
+          <button class="btn-secondary" id="printPdfBtn">🖨️ Imprimir / PDF</button>
+        </div>
+        <div style="margin-top: 10px;" id="openSheetWrap" hidden>
+          <a id="openSheetLink" href="#" target="_blank" rel="noopener" class="btn-primary" style="display:block; text-align:center; text-decoration:none;">
+            📗 Abrir mi Google Sheets
+          </a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>💾 Respaldo Manual</h3>
+        <div class="export-grid">
+          <button class="btn-secondary" id="backupJsonBtn">Descargar copia</button>
+          <label class="btn-secondary" style="text-align:center; cursor:pointer;">
+            Restaurar copia
+            <input type="file" id="restoreJsonInput" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BOTÓN FLOTANTE AGREGAR -->
+  <button class="fab" id="openAddModalBtn">📷 + Agregar</button>
+
+  <!-- NAVEGACIÓN INFERIOR -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="inventario">
+      <span class="nav-ico">📦</span>
+      <span>Inventario</span>
+    </button>
+    <button class="nav-item" data-view="bodegas">
+      <span class="nav-ico">🏢</span>
+      <span>Bodegas y Reportes</span>
+    </button>
+  </nav>
+
+  <!-- MODAL AGREGAR / EDITAR PRODUCTO -->
+  <div class="modal-backdrop" id="itemModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modalTitle">Nuevo producto</h2>
+        <button class="close-btn" id="closeItemModal">✕</button>
+      </div>
+
+      <form id="itemForm">
+        <input type="hidden" id="editItemId" />
+
+        <!-- BODEGA -->
+        <div class="field">
+          <label for="bodegaSelect">Bodega</label>
+          <div class="row-inline">
+            <select id="bodegaSelect" style="flex:1;"></select>
+            <button type="button" class="btn-secondary" id="quickAddBodegaBtn">+ Nueva</button>
+          </div>
+        </div>
+
+        <!-- FOTOS -->
+        <div class="photo-grid">
+          <!-- Foto del producto -->
+          <div class="photo-box" id="prodPhotoBox">
+            <button type="button" class="rm-photo" id="rmProdPhoto" hidden>✕</button>
+            <img id="prodPreview" hidden alt="Producto" />
+            <div class="photo-title" id="prodPhotoLabel">📷 Foto del producto</div>
+            <div class="photo-actions">
+              <button type="button" class="cam-btn" id="prodCamBtn">Cámara</button>
+              <button type="button" class="gal-btn" id="prodGalBtn">Galería</button>
+            </div>
+            <input type="file" id="prodCamInput" accept="image/*" capture="environment" hidden />
+            <input type="file" id="prodGalInput" accept="image/*" hidden />
+          </div>
+
+          <!-- Foto de ubicación -->
+          <div class="photo-box" id="locPhotoBox">
+            <button type="button" class="rm-photo" id="rmLocPhoto" hidden>✕</button>
+            <img id="locPreview" hidden alt="Ubicación" />
+            <div class="photo-title" id="locPhotoLabel">📍 Foto de ubicación (opc.)</div>
+            <div class="photo-actions">
+              <button type="button" class="cam-btn" id="locCamBtn">Cámara</button>
+              <button type="button" class="gal-btn" id="locGalBtn">Galería</button>
+            </div>
+            <input type="file" id="locCamInput" accept="image/*" capture="environment" hidden />
+            <input type="file" id="locGalInput" accept="image/*" hidden />
+          </div>
+        </div>
+
+        <!-- NOMBRE -->
+        <div class="field">
+          <label for="nombreInput">Nombre del producto *</label>
+          <input type="text" id="nombreInput" placeholder="Ej. Taladro percutor Bosch, Caja tornillos 2''..." required autocomplete="off" />
+        </div>
+
+        <!-- CANTIDAD -->
+        <div class="field">
+          <label for="cantidadInput">Cantidad</label>
+          <div class="qty-big">
+            <button type="button" id="formQtyMinus">−</button>
+            <input type="number" id="cantidadInput" value="1" min="0" step="1" required />
+            <button type="button" id="formQtyPlus">+</button>
+          </div>
+        </div>
+
+        <!-- UBICACIÓN TEXTO OPCIONAL -->
+        <div class="field">
+          <label for="ubicacionInput">Referencia de ubicación (opcional)</label>
+          <input type="text" id="ubicacionInput" placeholder="Ej. Estante 3, nivel medio, caja azul..." autocomplete="off" />
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
+          <button type="submit" class="btn-primary" id="saveBtn">Guardar producto</button>
+          <button type="button" class="btn-outline-accent" id="saveAndNextBtn">Guardar y agregar otro +</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CONEXIÓN GOOGLE SHEETS -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>☁️ Conexión Google Sheets + Drive</h2>
+        <button class="close-btn" id="closeCloudModal">✕</button>
+      </div>
+
+      <p style="font-size:13px; color:var(--muted); margin-top:0; line-height:1.45;">
+        Pega aquí la URL de tu <strong>Aplicación web de Google Apps Script</strong> (la que termina en <code>/exec</code>).
+        Cada foto se guardará en tu Google Drive y cada producto aparecerá como fila en tu Google Sheets.
+      </p>
+
+      <div class="field">
+        <label for="scriptUrlInput">URL de Google Apps Script (/exec)</label>
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div style="display:flex; flex-direction:column; gap:8px;">
+        <button class="btn-primary" id="saveCloudBtn">Guardar y sincronizar ahora</button>
+        <button class="btn-secondary" id="disconnectCloudBtn" style="color:var(--danger);">Usar solo en modo local</button>
+      </div>
+
+      <div style="margin-top:16px; padding:12px; background:var(--surface-2); border-radius:12px; font-size:12px; color:var(--muted); line-height:1.5;">
+        <strong>Resumen rápido de conexión (3 min):</strong><br/>
+        1. Abre <code>sheets.new</code> en tu PC.<br/>
+        2. Ve a <strong>Extensiones → Apps Script</strong> y pega el archivo <code>Code.gs</code>.<br/>
+        3. Clic en <strong>Implementar → Nueva implementación → Aplicación web</strong>.<br/>
+        4. En "Quién tiene acceso" elige <strong>Cualquier usuario</strong> y autoriza.<br/>
+        5. Copia la URL <code>/exec</code> y pégala arriba.
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX DE IMAGEN -->
+  <div class="lightbox" id="lightbox">
+    <button class="lightbox-close" id="closeLightbox">✕</button>
+    <img id="lightboxImg" src="" alt="Vista ampliada" />
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURACIÓN Y ALMACENAMIENTO LOCAL (IndexedDB + localStorage)
+    // =========================================================================
+    const DB_NAME = 'InventarioBodegasDB';
+    const DB_VERSION = 1;
+    const STORE_ITEMS = 'items';
+
+    // Si deseas dejar la URL fija para todos tus dispositivos, pégala aquí entre comillas:
+    const DEFAULT_SCRIPT_URL = '';
+
+    let db = null;
+    let items = [];
+    let bodegas = JSON.parse(localStorage.getItem('inv_bodegas') || '["Bodega Principal", "Bodega 2"]');
+    let activeBodegaFilter = 'TODAS';
+    let lastSelectedBodega = localStorage.getItem('inv_last_bodega') || bodegas[0] || 'Bodega Principal';
+    let scriptUrl = localStorage.getItem('inv_script_url') || DEFAULT_SCRIPT_URL;
+    let sheetUrl = localStorage.getItem('inv_sheet_url') || '';
+    let pendingDeletes = JSON.parse(localStorage.getItem('inv_pending_deletes') || '[]');
+    let isSyncing = false;
+
+    // Estado temporal de fotos en el formulario
+    let formProdBase64 = '';
+    let formLocBase64 = '';
+    let formProdExistingUrl = '';
+    let formProdExistingDrive = '';
+    let formLocExistingUrl = '';
+    let formLocExistingDrive = '';
+
+    // =========================================================================
+    // INDEXED DB HELPERS
+    // =========================================================================
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const d = e.target.result;
+          if (!d.objectStoreNames.contains(STORE_ITEMS)) {
+            d.createObjectStore(STORE_ITEMS, { keyPath: 'id' });
+          }
+        };
+        req.onsuccess = () => { db = req.result; resolve(db); };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbGetAll() {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ITEMS, 'readonly');
+        const req = tx.objectStore(STORE_ITEMS).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    function dbPut(item) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ITEMS, 'readwrite');
+        tx.objectStore(STORE_ITEMS).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function dbDelete(id) {
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_ITEMS, 'readwrite');
+        tx.objectStore(STORE_ITEMS).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    // =========================================================================
+    // UTILIDADES
+    // =========================================================================
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function uid() {
+      return 'INV-' + Date.now().toString(36).toUpperCase() + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function saveBodegas() {
+      bodegas = [...new Set(bodegas.map(b => b.trim()).filter(Boolean))];
+      if (bodegas.length === 0) bodegas = ['Bodega Principal'];
+      localStorage.setItem('inv_bodegas', JSON.stringify(bodegas));
+    }
+
+    function ensureBodega(name) {
+      const clean = (name || '').trim();
+      if (!clean) return;
+      if (!bodegas.includes(clean)) {
+        bodegas.push(clean);
+        saveBodegas();
+      }
+    }
+
+    /**
+     * Comprime una imagen seleccionada/capturada por cámara usando Canvas (máx 1000px, JPEG 0.74)
+     */
+    function compressImage(file, maxSide = 1000, quality = 0.74) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Formato de imagen no válido'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w >= h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // SINCRONIZACIÓN CON GOOGLE SHEETS + DRIVE
+    // =========================================================================
+    function updateCloudUI() {
+      const dot = document.getElementById('statusDot');
+      const statusText = document.getElementById('cloudStatusText');
+      const banner = document.getElementById('cloudBanner');
+      const openSheetWrap = document.getElementById('openSheetWrap');
+      const openSheetLink = document.getElementById('openSheetLink');
+
+      const pendingCount = items.filter(i => i.syncStatus === 'pending').length + pendingDeletes.length;
+
+      if (!scriptUrl) {
+        dot.className = 'status-dot local';
+        statusText.textContent = 'Guardado en este dispositivo';
+        banner.style.display = 'none';
+        openSheetWrap.hidden = true;
+      } else {
+        banner.style.display = 'none';
+        if (sheetUrl) {
+          openSheetWrap.hidden = false;
+          openSheetLink.href = sheetUrl;
+        }
+        if (pendingCount > 0) {
+          dot.className = 'status-dot pending';
+          statusText.textContent = `${pendingCount} cambio(s) pendiente(s) por subir`;
+        } else {
+          dot.className = 'status-dot cloud';
+          statusText.textContent = navigator.onLine ? 'Conectado a Google Sheets' : 'Sin señal (guardado local)';
+        }
+      }
+    }
+
+    async function pushItemToCloud(item) {
+      if (!scriptUrl || !navigator.onLine) return false;
+      const payload = {
+        action: 'upsert',
+        item: {
+          id: item.id,
+          createdAt: item.createdAt,
+          bodega: item.bodega,
+          nombre: item.nombre,
+          cantidad: item.cantidad,
+          ubicacionTexto: item.ubicacionTexto || '',
+          fotoProductoUrl: item.fotoProductoUrl || '',
+          fotoProductoDrive: item.fotoProductoDrive || '',
+          fotoUbicacionUrl: item.fotoUbicacionUrl || '',
+          fotoUbicacionDrive: item.fotoUbicacionDrive || '',
+          fotoProductoBase64: item.fotoProductoBase64 || '',
+          fotoUbicacionBase64: item.fotoUbicacionBase64 || ''
+        }
+      };
+
+      const res = await fetch(scriptUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Error en servidor');
+
+      // Actualizar registro local con URLs de Drive y marcar como sincronizado
+      const updated = {
+        ...item,
+        fotoProductoUrl: data.item.fotoProductoUrl || item.fotoProductoUrl || '',
+        fotoProductoDrive: data.item.fotoProductoDrive || item.fotoProductoDrive || '',
+        fotoUbicacionUrl: data.item.fotoUbicacionUrl || item.fotoUbicacionUrl || '',
+        fotoUbicacionDrive: data.item.fotoUbicacionDrive || item.fotoUbicacionDrive || '',
+        fotoProductoBase64: '',
+        fotoUbicacionBase64: '',
+        syncStatus: 'synced'
+      };
+      // Mantener miniatura local para vista rápida offline si ya la tenía
+      if (item.fotoProductoLocal) updated.fotoProductoLocal = item.fotoProductoLocal;
+      if (item.fotoUbicacionLocal) updated.fotoUbicacionLocal = item.fotoUbicacionLocal;
+
+      await dbPut(updated);
+      const idx = items.findIndex(x => x.id === updated.id);
+      if (idx >= 0) items[idx] = updated;
+      return true;
+    }
+
+    async function syncAll(silent = false) {
+      if (!scriptUrl) {
+        if (!silent) openCloudModal();
+        return;
+      }
+      if (!navigator.onLine) {
+        if (!silent) showToast('Sin conexión. Tus datos siguen guardados en el celular.');
+        updateCloudUI();
+        return;
+      }
+      if (isSyncing) return;
+
+      isSyncing = true;
+      const syncBtn = document.getElementById('syncBtn');
+      const syncLbl = document.getElementById('syncBtnLabel');
+      syncBtn.classList.add('syncing');
+      syncLbl.textContent = 'Subiendo...';
+
+      try {
+        // 1. Procesar eliminaciones pendientes
+        if (pendingDeletes.length > 0) {
+          const remaining = [];
+          for (const delId of pendingDeletes) {
+            try {
+              const r = await fetch(scriptUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'delete', id: delId })
+              });
+              const j = await r.json();
+              if (!j.ok) remaining.push(delId);
+            } catch {
+              remaining.push(delId);
+            }
+          }
+          pendingDeletes = remaining;
+          localStorage.setItem('inv_pending_deletes', JSON.stringify(pendingDeletes));
+        }
+
+        // 2. Subir ítems pendientes
+        const pendings = items.filter(i => i.syncStatus === 'pending');
+        for (const item of pendings) {
+          await pushItemToCloud(item);
+        }
+
+        // 3. Descargar estado actualizado desde Google Sheets
+        syncLbl.textContent = 'Actualizando...';
+        const res = await fetch(scriptUrl);
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || 'No se pudo leer Google Sheets');
+
+        if (data.sheetUrl) {
+          sheetUrl = data.sheetUrl;
+          localStorage.setItem('inv_sheet_url', sheetUrl);
+        }
+
+        const localById = new Map(items.map(i => [i.id, i]));
+        const remoteIds = new Set();
+
+        for (const remote of (data.items || [])) {
+          if (pendingDeletes.includes(remote.id)) continue;
+          remoteIds.add(remote.id);
+          ensureBodega(remote.bodega);
+          const local = localById.get(remote.id);
+          if (local && local.syncStatus === 'pending') continue;
+
+          const merged = {
+            ...remote,
+            fotoProductoLocal: local ? (local.fotoProductoLocal || '') : '',
+            fotoUbicacionLocal: local ? (local.fotoUbicacionLocal || '') : '',
+            syncStatus: 'synced'
+          };
+          await dbPut(merged);
+        }
+
+        // Eliminar localmente ítems que fueron borrados en Sheets desde otro dispositivo
+        for (const local of items) {
+          if (local.syncStatus === 'synced' && !remoteIds.has(local.id)) {
+            await dbDelete(local.id);
+          }
+        }
+
+        items = await dbGetAll();
+        items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        renderAll();
+        if (!silent) showToast('✅ Sincronizado con Google Sheets');
+      } catch (err) {
+        console.error(err);
+        if (!silent) showToast('⚠️ Error al sincronizar: ' + err.message);
+      } finally {
+        isSyncing = false;
+        syncBtn.classList.remove('syncing');
+        syncLbl.textContent = 'Sincronizar';
+        updateCloudUI();
+      }
+    }
+
+    // =========================================================================
+    // RENDERIZADO DE INTERFAZ
+    // =========================================================================
+    function renderAll() {
+      renderChips();
+      renderItems();
+      renderBodegasView();
+      updateCloudUI();
+    }
+
+    function renderChips() {
+      const container = document.getElementById('bodegaChips');
+      const counts = {};
+      items.forEach(i => {
+        const b = i.bodega || 'Bodega Principal';
+        counts[b] = (counts[b] || 0) + 1;
+        ensureBodega(b);
+      });
+
+      const allBodegas = ['TODAS', ...bodegas];
+      container.innerHTML = allBodegas.map(b => {
+        const isAll = b === 'TODAS';
+        const c = isAll ? items.length : (counts[b] || 0);
+        const active = activeBodegaFilter === b ? 'active' : '';
+        return `<button class="chip ${active}" data-bodega="${escapeHtml(b)}">
+          ${isAll ? 'Todas' : escapeHtml(b)} <span class="count">${c}</span>
+        </button>`;
+      }).join('');
+
+      container.querySelectorAll('.chip').forEach(btn => {
+        btn.onclick = () => {
+          activeBodegaFilter = btn.dataset.bodega;
+          renderChips();
+          renderItems();
+        };
+      });
+    }
+
+    function getFilteredItems() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      return items.filter(item => {
+        const matchBodega = activeBodegaFilter === 'TODAS' || item.bodega === activeBodegaFilter;
+        if (!matchBodega) return false;
+        if (!q) return true;
+        return (
+          (item.nombre || '').toLowerCase().includes(q) ||
+          (item.bodega || '').toLowerCase().includes(q) ||
+          (item.ubicacionTexto || '').toLowerCase().includes(q)
+        );
+      });
+    }
+
+    function renderItems() {
+      const filtered = getFilteredItems();
+      const totalUnits = filtered.reduce((acc, i) => acc + (Number(i.cantidad) || 0), 0);
+      const uniqueBodegas = new Set(items.map(i => i.bodega)).size;
+
+      document.getElementById('statItems').textContent = filtered.length;
+      document.getElementById('statUnits').textContent = totalUnits;
+      document.getElementById('statBodegas').textContent = uniqueBodegas || bodegas.length;
+
+      const container = document.getElementById('itemsContainer');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="empty">
+            <div class="big-emoji">📷</div>
+            <h3>${items.length === 0 ? 'Tu inventario está vacío' : 'No se encontraron productos'}</h3>
+            <p>${items.length === 0 ? 'Toca el botón "+ Agregar" para tomar la primera foto y registrar un producto.' : 'Prueba con otro término de búsqueda o cambia el filtro de bodega.'}</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="grid">${filtered.map(item => {
+        const imgSrc = item.fotoProductoLocal || item.fotoProductoUrl || '';
+        const locSrc = item.fotoUbicacionLocal || item.fotoUbicacionUrl || '';
+        const statusCls = !scriptUrl ? 'local' : (item.syncStatus === 'synced' ? 'synced' : 'pending');
+        const statusTxt = !scriptUrl ? 'Local' : (item.syncStatus === 'synced' ? 'En nube' : 'Pendiente');
+
+        return `
+        <article class="card" data-id="${escapeHtml(item.id)}">
+          <div class="card-main">
+            <div class="thumb-wrap" onclick="openLightbox('${escapeHtml(item.id)}', 'prod')">
+              ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(item.nombre)}" loading="lazy" />` : '📦'}
+            </div>
+            <div class="card-info">
+              <div>
+                <div class="card-top">
+                  <span class="bodega-tag">${escapeHtml(item.bodega)}</span>
+                  <span class="sync-badge ${statusCls}">${statusTxt}</span>
+                </div>
+                <div class="item-name">${escapeHtml(item.nombre)}</div>
+                <p class="item-loc">${item.ubicacionTexto ? '📍 ' + escapeHtml(item.ubicacionTexto) : (locSrc ? '📍 Foto de ubicación guardada' : 'Sin ubicación detallada')}</p>
+              </div>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="qty-control">
+              <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', -1)">−</button>
+              <span>${Number(item.cantidad) || 0}</span>
+              <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', 1)">+</button>
+            </div>
+            <div class="card-btns">
+              ${locSrc ? `<button type="button" class="mini-btn loc-btn" onclick="openLightbox('${escapeHtml(item.id)}', 'loc')">📍 Ubic.</button>` : ''}
+              <button type="button" class="mini-btn" onclick="openEditModal('${escapeHtml(item.id)}')">✏️</button>
+              <button type="button" class="mini-btn del-btn" onclick="deleteItem('${escapeHtml(item.id)}')">🗑️</button>
+            </div>
+          </div>
+        </article>`;
+      }).join('')}</div>`;
+    }
+
+    function renderBodegasView() {
+      const list = document.getElementById('bodegasList');
+      list.innerHTML = bodegas.map(b => {
+        const subset = items.filter(i => i.bodega === b);
+        const units = subset.reduce((s, i) => s + (Number(i.cantidad) || 0), 0);
+        return `
+          <div class="bodega-row">
+            <div>
+              <strong>${escapeHtml(b)}</strong>
+              <div style="font-size:12px; color:var(--muted);">${subset.length} producto(s) · ${units} unidad(es)</div>
+            </div>
+            <button class="mini-btn" onclick="filterByBodegaAndGo('${escapeHtml(b)}')">Ver →</button>
+          </div>`;
+      }).join('');
+    }
+
+    window.filterByBodegaAndGo = function(bodegaName) {
+      activeBodegaFilter = bodegaName;
+      switchView('inventario');
+      renderChips();
+      renderItems();
+    };
+
+    // =========================================================================
+    // ACCIONES DE PRODUCTOS
+    // =========================================================================
+    window.adjustQty = async function(id, delta) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const next = Math.max(0, (Number(item.cantidad) || 0) + delta);
+      if (next === item.cantidad) return;
+      item.cantidad = next;
+      item.syncStatus = scriptUrl ? 'pending' : 'local';
+      await dbPut(item);
+      renderAll();
+      if (scriptUrl && navigator.onLine) {
+        pushItemToCloud(item).then(() => renderAll()).catch(() => updateCloudUI());
+      }
+    };
+
+    window.deleteItem = async function(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (!confirm(`¿Eliminar "${item.nombre}" del inventario?`)) return;
+
+      await dbDelete(id);
+      items = items.filter(i => i.id !== id);
+      if (scriptUrl) {
+        pendingDeletes.push(id);
+        localStorage.setItem('inv_pending_deletes', JSON.stringify(pendingDeletes));
+        syncAll(true);
+      }
+      renderAll();
+      showToast('Producto eliminado');
+    };
+
+    window.openLightbox = function(id, type) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const src = type === 'loc'
+        ? (item.fotoUbicacionLocal || item.fotoUbicacionUrl)
+        : (item.fotoProductoLocal || item.fotoProductoUrl);
+      if (!src) {
+        showToast('Este producto no tiene foto guardada');
+        return;
+      }
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxCaption').textContent =
+        (type === 'loc' ? '📍 Ubicación: ' : '📦 ') + item.nombre + ' (' + item.bodega + ')' +
+        (item.ubicacionTexto ? ' — ' + item.ubicacionTexto : '');
+      document.getElementById('lightbox').classList.add('open');
+    };
+
+    // =========================================================================
+    // MODAL AGREGAR / EDITAR
+    // =========================================================================
+    function populateBodegaSelect(selected) {
+      const sel = document.getElementById('bodegaSelect');
+      sel.innerHTML = bodegas.map(b => `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`).join('');
+      if (selected && bodegas.includes(selected)) {
+        sel.value = selected;
+      } else {
+        sel.value = bodegas[0];
+      }
+    }
+
+    function resetPhotoUI() {
+      formProdBase64 = '';
+      formLocBase64 = '';
+      formProdExistingUrl = '';
+      formProdExistingDrive = '';
+      formLocExistingUrl = '';
+      formLocExistingDrive = '';
+      updatePhotoPreview('prod', '');
+      updatePhotoPreview('loc', '');
+      document.getElementById('prodCamInput').value = '';
+      document.getElementById('prodGalInput').value = '';
+      document.getElementById('locCamInput').value = '';
+      document.getElementById('locGalInput').value = '';
+    }
+
+    function updatePhotoPreview(kind, src) {
+      const box = document.getElementById(kind + 'PhotoBox');
+      const img = document.getElementById(kind + 'Preview');
+      const rm = document.getElementById('rm' + (kind === 'prod' ? 'Prod' : 'Loc') + 'Photo');
+      const lbl = document.getElementById(kind + 'PhotoLabel');
+
+      if (src) {
+        img.src = src;
+        img.hidden = false;
+        rm.hidden = false;
+        lbl.hidden = true;
+        box.classList.add('has-img');
+      } else {
+        img.src = '';
+        img.hidden = true;
+        rm.hidden = true;
+        lbl.hidden = false;
+        box.classList.remove('has-img');
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = 'Nuevo producto';
+      document.getElementById('editItemId').value = '';
+      document.getElementById('nombreInput').value = '';
+      document.getElementById('cantidadInput').value = '1';
+      document.getElementById('ubicacionInput').value = '';
+      document.getElementById('saveAndNextBtn').style.display = 'block';
+      populateBodegaSelect(activeBodegaFilter !== 'TODAS' ? activeBodegaFilter : lastSelectedBodega);
+      resetPhotoUI();
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    window.openEditModal = function(id) {
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('modalTitle').textContent = 'Editar producto';
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('nombreInput').value = item.nombre;
+      document.getElementById('cantidadInput').value = item.cantidad;
+      document.getElementById('ubicacionInput').value = item.ubicacionTexto || '';
+      document.getElementById('saveAndNextBtn').style.display = 'none';
+      ensureBodega(item.bodega);
+      populateBodegaSelect(item.bodega);
+      resetPhotoUI();
+
+      formProdExistingUrl = item.fotoProductoUrl || '';
+      formProdExistingDrive = item.fotoProductoDrive || '';
+      formLocExistingUrl = item.fotoUbicacionUrl || '';
+      formLocExistingDrive = item.fotoUbicacionDrive || '';
+
+      const prodSrc = item.fotoProductoLocal || item.fotoProductoUrl || '';
+      const locSrc = item.fotoUbicacionLocal || item.fotoUbicacionUrl || '';
+      if (prodSrc) updatePhotoPreview('prod', prodSrc);
+      if (locSrc) updatePhotoPreview('loc', locSrc);
+
+      document.getElementById('itemModal').classList.add('open');
+    };
+
+    function closeItemModal() {
+      document.getElementById('itemModal').classList.remove('open');
+    }
+
+    async function handleFileSelection(file, kind) {
+      if (!file) return;
+      try {
+        showToast('Optimizando foto...');
+        const dataUrl = await compressImage(file, 1000, 0.74);
+        if (kind === 'prod') {
+          formProdBase64 = dataUrl;
+          updatePhotoPreview('prod', dataUrl);
+        } else {
+          formLocBase64 = dataUrl;
+          updatePhotoPreview('loc', dataUrl);
+        }
+      } catch (err) {
+        showToast('No se pudo procesar la foto');
+      }
+    }
+
+    async function saveFormItem(keepOpenForNext = false) {
+      const nombre = document.getElementById('nombreInput').value.trim();
+      if (!nombre) {
+        showToast('Escribe el nombre del producto');
+        document.getElementById('nombreInput').focus();
+        return;
+      }
+
+      const bodega = document.getElementById('bodegaSelect').value || 'Bodega Principal';
+      const cantidad = Math.max(0, parseInt(document.getElementById('cantidadInput').value, 10) || 0);
+      const ubicacionTexto = document.getElementById('ubicacionInput').value.trim();
+      const editId = document.getElementById('editItemId').value;
+
+      lastSelectedBodega = bodega;
+      localStorage.setItem('inv_last_bodega', bodega);
+
+      const existing = editId ? items.find(i => i.id === editId) : null;
+
+      const record = {
+        id: editId || uid(),
+        createdAt: existing ? existing.createdAt : new Date().toISOString(),
+        bodega,
+        nombre,
+        cantidad,
+        ubicacionTexto,
+        fotoProductoLocal: formProdBase64 || (existing && formProdExistingUrl === existing.fotoProductoUrl ? existing.fotoProductoLocal : '') || '',
+        fotoUbicacionLocal: formLocBase64 || (existing && formLocExistingUrl === existing.fotoUbicacionUrl ? existing.fotoUbicacionLocal : '') || '',
+        fotoProductoBase64: formProdBase64 || '',
+        fotoUbicacionBase64: formLocBase64 || '',
+        fotoProductoUrl: formProdBase64 ? '' : formProdExistingUrl,
+        fotoProductoDrive: formProdBase64 ? '' : formProdExistingDrive,
+        fotoUbicacionUrl: formLocBase64 ? '' : formLocExistingUrl,
+        fotoUbicacionDrive: formLocBase64 ? '' : formLocExistingDrive,
+        syncStatus: scriptUrl ? 'pending' : 'local'
+      };
+
+      await dbPut(record);
+      const idx = items.findIndex(i => i.id === record.id);
+      if (idx >= 0) items[idx] = record;
+      else items.unshift(record);
+
+      renderAll();
+      showToast(scriptUrl ? 'Guardado · Subiendo a Google Sheets...' : '✅ Guardado en el dispositivo');
+
+      if (keepOpenForNext) {
+        document.getElementById('nombreInput').value = '';
+        document.getElementById('cantidadInput').value = '1';
+        document.getElementById('ubicacionInput').value = '';
+        resetPhotoUI();
+        document.getElementById('nombreInput').focus();
+      } else {
+        closeItemModal();
+      }
+
+      if (scriptUrl && navigator.onLine) {
+        pushItemToCloud(record)
+          .then(() => { renderAll(); showToast('☁️ Guardado en Google Sheets y Drive'); })
+          .catch(() => { updateCloudUI(); showToast('Guardado local (se subirá al sincronizar)'); });
+      }
+    }
+
+    // =========================================================================
+    // EXPORTACIONES Y RESPALDOS
+    // =========================================================================
+    function exportCSV() {
+      if (items.length === 0) { showToast('No hay productos para exportar'); return; }
+      const headers = ['Bodega', 'Nombre', 'Cantidad', 'Ubicacion', 'Fecha', 'Foto_Producto', 'Foto_Ubicacion'];
+      const sorted = [...items].sort((a, b) => (a.bodega || '').localeCompare(b.bodega || '') || (a.nombre || '').localeCompare(b.nombre || ''));
+      const rows = sorted.map(i => [
+        i.bodega || '',
+        i.nombre || '',
+        i.cantidad ?? 0,
+        i.ubicacionTexto || '',
+        i.createdAt ? i.createdAt.slice(0, 10) : '',
+        i.fotoProductoDrive || i.fotoProductoUrl || '',
+        i.fotoUbicacionDrive || i.fotoUbicacionUrl || ''
+      ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'inventario_bodegas_' + new Date().toISOString().slice(0, 10) + '.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('📥 Inventario Excel (CSV) descargado');
+    }
+
+    function backupJSON() {
+      const payload = { version: 1, exportedAt: new Date().toISOString(), bodegas, items };
+      const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'respaldo_bodegas_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Copia de seguridad descargada');
+    }
+
+    async function restoreJSON(file) {
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!Array.isArray(data.items)) throw new Error('Archivo inválido');
+        if (Array.isArray(data.bodegas)) {
+          data.bodegas.forEach(ensureBodega);
+        }
+        for (const it of data.items) {
+          await dbPut(it);
+        }
+        items = await dbGetAll();
+        items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+        renderAll();
+        showToast(`✅ Restaurados ${data.items.length} productos`);
+      } catch {
+        showToast('Error: el archivo de respaldo no es válido');
+      }
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN Y MODALES
+    // =========================================================================
+    function switchView(viewName) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + viewName).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.view === viewName));
+    }
+
+    function openCloudModal() {
+      document.getElementById('scriptUrlInput').value = scriptUrl || '';
+      document.getElementById('cloudModal').classList.add('open');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.remove('open');
+    }
+
+    // =========================================================================
+    // EVENTOS E INICIALIZACIÓN
+    // =========================================================================
+    function bindEvents() {
+      document.getElementById('openAddModalBtn').onclick = openAddModal;
+      document.getElementById('closeItemModal').onclick = closeItemModal;
+      document.getElementById('openCloudBtn').onclick = openCloudModal;
+      document.getElementById('bannerConnectBtn').onclick = openCloudModal;
+      document.getElementById('closeCloudModal').onclick = closeCloudModal;
+      document.getElementById('syncBtn').onclick = () => syncAll(false);
+
+      document.getElementById('searchInput').oninput = renderItems;
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.onclick = () => switchView(btn.dataset.view);
+      });
+
+      // Cámara y galería
+      document.getElementById('prodCamBtn').onclick = () => document.getElementById('prodCamInput').click();
+      document.getElementById('prodGalBtn').onclick = () => document.getElementById('prodGalInput').click();
+      document.getElementById('locCamBtn').onclick = () => document.getElementById('locCamInput').click();
+      document.getElementById('locGalBtn').onclick = () => document.getElementById('locGalInput').click();
+
+      document.getElementById('prodCamInput').onchange = e => handleFileSelection(e.target.files[0], 'prod');
+      document.getElementById('prodGalInput').onchange = e => handleFileSelection(e.target.files[0], 'prod');
+      document.getElementById('locCamInput').onchange = e => handleFileSelection(e.target.files[0], 'loc');
+      document.getElementById('locGalInput').onchange = e => handleFileSelection(e.target.files[0], 'loc');
+
+      document.getElementById('rmProdPhoto').onclick = () => {
+        formProdBase64 = ''; formProdExistingUrl = ''; formProdExistingDrive = '';
+        updatePhotoPreview('prod', '');
+      };
+      document.getElementById('rmLocPhoto').onclick = () => {
+        formLocBase64 = ''; formLocExistingUrl = ''; formLocExistingDrive = '';
+        updatePhotoPreview('loc', '');
+      };
+
+      // Cantidad formulario
+      document.getElementById('formQtyMinus').onclick = () => {
+        const inp = document.getElementById('cantidadInput');
+        inp.value = Math.max(0, (parseInt(inp.value, 10) || 0) - 1);
+      };
+      document.getElementById('formQtyPlus').onclick = () => {
+        const inp = document.getElementById('cantidadInput');
+        inp.value = (parseInt(inp.value, 10) || 0) + 1;
+      };
+
+      // Nueva bodega rápida
+      document.getElementById('quickAddBodegaBtn').onclick = () => {
+        const name = prompt('Nombre de la nueva bodega:');
+        if (name && name.trim()) {
+          ensureBodega(name.trim());
+          populateBodegaSelect(name.trim());
+          renderChips();
+          renderBodegasView();
+        }
+      };
+
+      document.getElementById('addBodegaBtn').onclick = () => {
+        const inp = document.getElementById('newBodegaInput');
+        const name = inp.value.trim();
+        if (!name) return;
+        ensureBodega(name);
+        inp.value = '';
+        renderChips();
+        renderBodegasView();
+        showToast('Bodega agregada: ' + name);
+      };
+
+      // Guardar formulario
+      document.getElementById('itemForm').onsubmit = (e) => {
+        e.preventDefault();
+        saveFormItem(false);
+      };
+      document.getElementById('saveAndNextBtn').onclick = () => saveFormItem(true);
+
+      // Guardar URL de Google Apps Script
+      document.getElementById('saveCloudBtn').onclick = () => {
+        const url = document.getElementById('scriptUrlInput').value.trim();
+        if (!url || !url.startsWith('https://script.google.com/')) {
+          showToast('Pega una URL válida de script.google.com');
+          return;
+        }
+        scriptUrl = url;
+        localStorage.setItem('inv_script_url', scriptUrl);
+        // Marcar ítems locales previos como pendientes para subirlos a Sheets
+        items.forEach(async i => {
+          if (i.syncStatus === 'local') {
+            i.syncStatus = 'pending';
+            if (i.fotoProductoLocal && !i.fotoProductoUrl) i.fotoProductoBase64 = i.fotoProductoLocal;
+            if (i.fotoUbicacionLocal && !i.fotoUbicacionUrl) i.fotoUbicacionBase64 = i.fotoUbicacionLocal;
+            await dbPut(i);
+          }
+        });
+        closeCloudModal();
+        updateCloudUI();
+        syncAll(false);
+      };
+
+      document.getElementById('disconnectCloudBtn').onclick = () => {
+        scriptUrl = '';
+        sheetUrl = '';
+        localStorage.removeItem('inv_script_url');
+        localStorage.removeItem('inv_sheet_url');
+        closeCloudModal();
+        renderAll();
+        showToast('Cambiado a modo local');
+      };
+
+      // Exportaciones
+      document.getElementById('exportCsvBtn').onclick = exportCSV;
+      document.getElementById('printPdfBtn').onclick = () => {
+        switchView('inventario');
+        setTimeout(() => window.print(), 200);
+      };
+      document.getElementById('backupJsonBtn').onclick = backupJSON;
+      document.getElementById('restoreJsonInput').onchange = e => restoreJSON(e.target.files[0]);
+
+      // Lightbox
+      document.getElementById('closeLightbox').onclick = () => document.getElementById('lightbox').classList.remove('open');
+      document.getElementById('lightbox').onclick = (e) => {
+        if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open');
+      };
+
+      // Auto-sincronizar cuando vuelve internet
+      window.addEventListener('online', () => {
+        updateCloudUI();
+        if (scriptUrl) syncAll(true);
+      });
+      window.addEventListener('offline', updateCloudUI);
+    }
+
+    async function init() {
+      await openDB();
+      items = await dbGetAll();
+      items.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+      bindEvents();
+      renderAll();
+
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+
+      if (scriptUrl && navigator.onLine) {
+        syncAll(true);
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
