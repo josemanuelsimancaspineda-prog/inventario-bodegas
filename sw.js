@@ -1,4 +1,4 @@
-const CACHE_NAME = 'inventario-bodegas-v3';
+const CACHE_NAME = 'inventario-bodegas-v4';
 const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
 
 self.addEventListener('install', (event) => {
