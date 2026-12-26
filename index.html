@@ -1610,7 +1610,7 @@
       const openSheetLink = document.getElementById('openSheetLink');
       const openDriveLink = document.getElementById('openDriveLink');
 
-      const pendingCount = items.filter(i => i.syncStatus === 'pending').length + pendingDeletes.length;
+      const pendingCount = items.filter(i => i.syncStatus !== 'synced').length + pendingDeletes.length;
 
       if (!scriptUrl) {
         dot.className = 'status-dot local';
@@ -1734,9 +1734,16 @@
           localStorage.setItem('inv_pending_deletes', JSON.stringify(pendingDeletes));
         }
 
-        // 2. Subir ítems pendientes
-        const pendings = items.filter(i => i.syncStatus === 'pending');
+        // 2. Subir ítems pendientes o guardados localmente aún no subidos
+        const pendings = items.filter(i => i.syncStatus !== 'synced');
         for (const item of pendings) {
+          if (!item.codigo) item.codigo = generateNextCode(item.bodega, item.ubicacionTexto);
+          if (item.fotoProductoLocal && !item.fotoProductoUrl && !item.fotoProductoBase64) {
+            item.fotoProductoBase64 = item.fotoProductoLocal;
+          }
+          if (item.fotoUbicacionLocal && !item.fotoUbicacionUrl && !item.fotoUbicacionBase64) {
+            item.fotoUbicacionBase64 = item.fotoUbicacionLocal;
+          }
           await pushItemToCloud(item);
         }
 
