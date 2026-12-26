@@ -270,7 +270,240 @@
       cursor: pointer;
     }
 
-    /* Grid de productos */
+    /* Grid de productos / Árbol jerárquico */
+    .tree-bodega {
+      margin-bottom: 18px;
+    }
+
+    .tree-bodega-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 4px 8px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .tree-bodega-meta {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .carton-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      overflow: hidden;
+    }
+
+    .carton-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f8fafc 100%);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .carton-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .carton-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      overflow: hidden;
+      flex-shrink: 0;
+      cursor: pointer;
+      border: 1px solid #bfdbfe;
+    }
+
+    .carton-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .carton-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .carton-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .carton-add-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .carton-add-btn:active { transform: scale(0.96); }
+
+    .carton-children {
+      padding: 10px 10px 10px 18px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: #fafcff;
+    }
+
+    .carton-children::before {
+      content: "";
+      position: absolute;
+      left: 11px;
+      top: 0;
+      bottom: 14px;
+      width: 2.5px;
+      background: #cbd5e1;
+      border-radius: 2px;
+    }
+
+    .child-wrap {
+      position: relative;
+      padding-left: 10px;
+    }
+
+    .child-wrap::before {
+      content: "";
+      position: absolute;
+      left: -7px;
+      top: 28px;
+      width: 16px;
+      height: 2.5px;
+      background: #cbd5e1;
+      border-radius: 2px;
+    }
+
+    .step-section {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+      background: var(--surface-2);
+    }
+
+    .step-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .step-title {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .quick-cartons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .quick-carton-pill {
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .quick-carton-pill.active {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1d4ed8;
+    }
+
+    .photo-box-wide {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      background: #fff;
+      padding: 12px;
+      text-align: center;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 126px;
+      margin-bottom: 12px;
+    }
+    .photo-box-wide.has-img {
+      border-style: solid;
+      border-color: var(--accent);
+      padding: 8px;
+    }
+    .photo-box-wide img {
+      width: 100%;
+      max-height: 170px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    .carton-photo-hint {
+      font-size: 11px;
+      color: #15803d;
+      background: #dcfce7;
+      padding: 4px 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
@@ -1033,51 +1266,36 @@
       <form id="itemForm">
         <input type="hidden" id="editItemId" />
 
-        <!-- BODEGA -->
-        <div class="field">
-          <label for="bodegaSelect">Bodega</label>
-          <div class="row-inline">
-            <select id="bodegaSelect" style="flex:1;"></select>
-            <button type="button" class="btn-secondary" id="quickAddBodegaBtn">+ Nueva</button>
+        <!-- PASO 1: DÓNDE ESTÁS (BODEGA + CARTÓN / UBICACIÓN) -->
+        <div class="step-section">
+          <div class="step-header">
+            <span class="step-num">1</span>
+            <span class="step-title">¿Dónde está? (Bodega y Cartón)</span>
           </div>
-        </div>
 
-        <!-- CONTENEDOR / CARTÓN Y CÓDIGO AUTOMÁTICO -->
-        <div class="field">
-          <label for="ubicacionInput">Contenedor / Cartón / Ubicación (opcional)</label>
-          <input type="text" id="ubicacionInput" placeholder="Ej. C01, Cartón 3, Estante A-2..." autocomplete="off" />
-        </div>
-
-        <div class="field">
-          <label for="codigoInput">Código del producto (automático, editable)</label>
-          <div class="row-inline">
-            <input type="text" id="codigoInput" style="flex:1; font-family:ui-monospace,Consolas,monospace; font-weight:700;" placeholder="B01-0001" autocomplete="off" />
-            <button type="button" class="btn-secondary" id="regenCodeBtn" title="Regenerar código">🔄</button>
-          </div>
-        </div>
-
-        <!-- FOTOS -->
-        <div class="photo-grid">
-          <!-- Foto del producto -->
-          <div class="photo-box" id="prodPhotoBox">
-            <button type="button" class="rm-photo" id="rmProdPhoto" hidden>✕</button>
-            <img id="prodPreview" hidden alt="Producto" />
-            <div class="photo-title" id="prodPhotoLabel">📷 Foto del producto</div>
-            <div class="photo-actions">
-              <button type="button" class="cam-btn" id="prodCamBtn">Cámara</button>
-              <button type="button" class="gal-btn" id="prodGalBtn">Galería</button>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="bodegaSelect">🏢 Bodega</label>
+            <div class="row-inline">
+              <select id="bodegaSelect" style="flex:1; background:#fff;"></select>
+              <button type="button" class="btn-secondary" id="quickAddBodegaBtn">+ Nueva</button>
             </div>
-            <input type="file" id="prodCamInput" accept="image/*" capture="environment" hidden />
-            <input type="file" id="prodGalInput" accept="image/*" hidden />
           </div>
 
-          <!-- Foto de ubicación -->
-          <div class="photo-box" id="locPhotoBox">
+          <div class="field" style="margin-bottom:10px;">
+            <label for="ubicacionInput">📦 Cartón / Caja / Estante (opcional)</label>
+            <input type="text" id="ubicacionInput" style="background:#fff;" placeholder="Ej. Cartón 1, Caja Azul, Estante A..." autocomplete="off" />
+            <div class="quick-cartons" id="quickCartons"></div>
+          </div>
+
+          <div id="cartonPhotoHint" class="carton-photo-hint" hidden>✓ Este cartón ya tiene foto guardada (no hace falta repetirla).</div>
+
+          <!-- Foto de ubicación / cartón -->
+          <div class="photo-box" id="locPhotoBox" style="min-height:92px; background:#fff;">
             <button type="button" class="rm-photo" id="rmLocPhoto" hidden>✕</button>
-            <img id="locPreview" hidden alt="Ubicación" />
-            <div class="photo-title" id="locPhotoLabel">📍 Foto de ubicación (opc.)</div>
+            <img id="locPreview" hidden alt="Ubicación" style="height:96px;" />
+            <div class="photo-title" id="locPhotoLabel">📍 Foto del cartón / ubicación (1 vez por cartón)</div>
             <div class="photo-actions">
-              <button type="button" class="cam-btn" id="locCamBtn">Cámara</button>
+              <button type="button" class="cam-btn" id="locCamBtn">📷 Foto cartón</button>
               <button type="button" class="gal-btn" id="locGalBtn">Galería</button>
             </div>
             <input type="file" id="locCamInput" accept="image/*" capture="environment" hidden />
@@ -1085,36 +1303,66 @@
           </div>
         </div>
 
-        <!-- NOMBRE -->
-        <div class="field">
-          <label for="nombreInput">Nombre del producto *</label>
-          <input type="text" id="nombreInput" placeholder="Ej. Taladro percutor Bosch, Caja tornillos 2''..." required autocomplete="off" />
-        </div>
+        <!-- PASO 2: PRODUCTO DENTRO DE ESE CARTÓN -->
+        <div class="step-section" style="background:#fff;">
+          <div class="step-header">
+            <span class="step-num">2</span>
+            <span class="step-title">Producto que está adentro</span>
+          </div>
 
-        <!-- CANTIDAD -->
-        <div class="field">
-          <label for="cantidadInput">Cantidad</label>
-          <div class="qty-big">
-            <button type="button" id="formQtyMinus">−</button>
-            <input type="number" id="cantidadInput" value="1" min="0" step="1" required />
-            <button type="button" id="formQtyPlus">+</button>
+          <!-- Foto del producto (protagónica) -->
+          <div class="photo-box-wide" id="prodPhotoBox">
+            <button type="button" class="rm-photo" id="rmProdPhoto" hidden>✕</button>
+            <img id="prodPreview" hidden alt="Producto" />
+            <div class="photo-title" id="prodPhotoLabel" style="font-size:14px;">📷 Toma la foto del producto</div>
+            <div class="photo-actions">
+              <button type="button" class="cam-btn" id="prodCamBtn" style="padding:10px 16px; font-size:14px; background:var(--accent);">📷 Abrir Cámara</button>
+              <button type="button" class="gal-btn" id="prodGalBtn" style="padding:10px 14px; font-size:13px;">Galería</button>
+            </div>
+            <input type="file" id="prodCamInput" accept="image/*" capture="environment" hidden />
+            <input type="file" id="prodGalInput" accept="image/*" hidden />
+          </div>
+
+          <!-- NOMBRE -->
+          <div class="field">
+            <label for="nombreInput">Nombre del producto *</label>
+            <input type="text" id="nombreInput" placeholder="Ej. Taladro percutor Bosch, Caja tornillos 2''..." required autocomplete="off" />
+          </div>
+
+          <!-- CANTIDAD -->
+          <div class="field">
+            <label for="cantidadInput">Cantidad</label>
+            <div class="qty-big">
+              <button type="button" id="formQtyMinus">−</button>
+              <input type="number" id="cantidadInput" value="1" min="0" step="1" required />
+              <button type="button" id="formQtyPlus">+</button>
+            </div>
+          </div>
+
+          <!-- ESTADO DEL PRODUCTO -->
+          <div class="field">
+            <label>Estado del producto</label>
+            <input type="hidden" id="estadoInput" value="Bueno" />
+            <div class="estado-selector" id="estadoSelector">
+              <button type="button" class="estado-opt active" data-estado="Bueno">🟢 Bueno</button>
+              <button type="button" class="estado-opt" data-estado="Medio">🟡 Medio</button>
+              <button type="button" class="estado-opt" data-estado="Regular">🔴 Regular</button>
+            </div>
+          </div>
+
+          <!-- CÓDIGO AUTOMÁTICO -->
+          <div class="field" style="margin-bottom:0;">
+            <label for="codigoInput">Código asignado automáticamente (editable)</label>
+            <div class="row-inline">
+              <input type="text" id="codigoInput" style="flex:1; font-family:ui-monospace,Consolas,monospace; font-weight:700;" placeholder="B01-C01-0001" autocomplete="off" />
+              <button type="button" class="btn-secondary" id="regenCodeBtn" title="Regenerar código">🔄</button>
+            </div>
           </div>
         </div>
 
-        <!-- ESTADO DEL PRODUCTO -->
-        <div class="field">
-          <label>Estado del producto</label>
-          <input type="hidden" id="estadoInput" value="Bueno" />
-          <div class="estado-selector" id="estadoSelector">
-            <button type="button" class="estado-opt active" data-estado="Bueno">🟢 Bueno</button>
-            <button type="button" class="estado-opt" data-estado="Medio">🟡 Medio</button>
-            <button type="button" class="estado-opt" data-estado="Regular">🔴 Regular</button>
-          </div>
-        </div>
-
-        <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
-          <button type="submit" class="btn-primary" id="saveBtn">Guardar producto</button>
-          <button type="button" class="btn-outline-accent" id="saveAndNextBtn">Guardar y agregar otro +</button>
+        <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+          <button type="button" class="btn-primary" id="saveAndNextBtn">Guardar y agregar otro en este cartón +</button>
+          <button type="submit" class="btn-outline-accent" id="saveBtn">Guardar y cerrar</button>
         </div>
       </form>
     </div>
@@ -1616,56 +1864,108 @@
       if (filtered.length === 0) {
         container.innerHTML = `
           <div class="empty">
-            <div class="big-emoji">📷</div>
+            <div class="big-emoji">📦</div>
             <h3>${items.length === 0 ? 'Tu inventario está vacío' : 'No se encontraron productos'}</h3>
-            <p>${items.length === 0 ? 'Toca el botón "+ Agregar" para tomar la primera foto y registrar un producto.' : 'Prueba con otro término de búsqueda o cambia el filtro de bodega.'}</p>
+            <p>${items.length === 0 ? 'Toca "+ Agregar", elige la Bodega y el Cartón, y empieza a tomar fotos de los productos que hay adentro.' : 'Prueba con otro término de búsqueda o cambia el filtro de bodega.'}</p>
           </div>`;
         return;
       }
 
-      container.innerHTML = `<div class="grid">${filtered.map(item => {
-        const imgSrc = item.fotoProductoLocal || item.fotoProductoUrl || '';
-        const locSrc = item.fotoUbicacionLocal || item.fotoUbicacionUrl || '';
-        const statusCls = !scriptUrl ? 'local' : (item.syncStatus === 'synced' ? 'synced' : 'pending');
-        const statusTxt = !scriptUrl ? 'Local' : (item.syncStatus === 'synced' ? 'En nube' : 'Pendiente');
-        const estado = item.estado || 'Bueno';
-        const estadoCls = estado.toLowerCase();
+      // Agrupar jerárquicamente: Bodega -> Cartón/Ubicación -> Productos
+      const byBodega = new Map();
+      filtered.forEach(item => {
+        const b = item.bodega || 'Bodega Principal';
+        const c = (item.ubicacionTexto || '').trim() || 'Sin cartón / Sueltos';
+        if (!byBodega.has(b)) byBodega.set(b, new Map());
+        const byCarton = byBodega.get(b);
+        if (!byCarton.has(c)) byCarton.set(c, []);
+        byCarton.get(c).push(item);
+      });
 
-        return `
-        <article class="card" data-id="${escapeHtml(item.id)}">
-          <div class="card-main">
-            <div class="thumb-wrap" onclick="openLightbox('${escapeHtml(item.id)}', 'prod')">
-              ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(item.nombre)}" loading="lazy" />` : '📦'}
-            </div>
-            <div class="card-info">
-              <div>
-                <div class="card-top">
-                  <div>
-                    <span class="bodega-tag">${escapeHtml(item.bodega)}</span>
-                    <span class="estado-badge ${escapeHtml(estadoCls)}">${escapeHtml(estado)}</span>
-                  </div>
-                  <span class="sync-badge ${statusCls}">${statusTxt}</span>
+      let html = '';
+      for (const [bodegaName, cartonsMap] of byBodega.entries()) {
+        const bodegaItems = [...cartonsMap.values()].flat();
+        const bodegaUnits = bodegaItems.reduce((s, i) => s + (Number(i.cantidad) || 0), 0);
+
+        html += `<div class="tree-bodega">
+          <div class="tree-bodega-head">
+            <span>🏢 ${escapeHtml(bodegaName)}</span>
+            <span class="tree-bodega-meta">${cartonsMap.size} ubicación(es) · ${bodegaItems.length} prod. · ${bodegaUnits} uds</span>
+          </div>`;
+
+        for (const [cartonName, cartonItems] of cartonsMap.entries()) {
+          const isLoose = cartonName === 'Sin cartón / Sueltos';
+          const cartonUnits = cartonItems.reduce((s, i) => s + (Number(i.cantidad) || 0), 0);
+          const photoCarrier = cartonItems.find(i => i.fotoUbicacionLocal || i.fotoUbicacionUrl);
+          const cartonImg = photoCarrier ? (photoCarrier.fotoUbicacionLocal || photoCarrier.fotoUbicacionUrl) : '';
+          const cartonParam = isLoose ? '' : cartonName;
+
+          html += `
+          <div class="carton-group">
+            <div class="carton-head">
+              <div class="carton-head-left">
+                <div class="carton-thumb" ${photoCarrier ? `onclick="openLightbox('${escapeHtml(photoCarrier.id)}', 'loc')"` : ''}>
+                  ${cartonImg ? `<img src="${cartonImg}" alt="${escapeHtml(cartonName)}" loading="lazy" />` : (isLoose ? '🗂️' : '📦')}
                 </div>
-                ${item.codigo ? `<div class="code-tag">${escapeHtml(item.codigo)}</div>` : ''}
-                <div class="item-name">${escapeHtml(item.nombre)}</div>
-                <p class="item-loc">${item.ubicacionTexto ? '📍 ' + escapeHtml(item.ubicacionTexto) : (locSrc ? '📍 Foto de ubicación guardada' : 'Sin ubicación detallada')}</p>
+                <div style="min-width:0;">
+                  <div class="carton-title">${isLoose ? 'Sueltos / Sin cartón' : escapeHtml(cartonName)}</div>
+                  <div class="carton-sub">${cartonItems.length} producto(s) · ${cartonUnits} unidad(es)</div>
+                </div>
               </div>
+              <button type="button" class="carton-add-btn" onclick="openAddModalIn('${escapeHtml(bodegaName)}', '${escapeHtml(cartonParam)}')">+ Foto aquí</button>
             </div>
-          </div>
-          <div class="card-footer">
-            <div class="qty-control">
-              <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', -1)">−</button>
-              <span>${Number(item.cantidad) || 0}</span>
-              <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', 1)">+</button>
+            <div class="carton-children">
+              ${cartonItems.map(item => {
+                const imgSrc = item.fotoProductoLocal || item.fotoProductoUrl || '';
+                const locSrc = item.fotoUbicacionLocal || item.fotoUbicacionUrl || '';
+                const statusCls = !scriptUrl ? 'local' : (item.syncStatus === 'synced' ? 'synced' : 'pending');
+                const statusTxt = !scriptUrl ? 'Local' : (item.syncStatus === 'synced' ? 'En nube' : 'Pendiente');
+                const estado = item.estado || 'Bueno';
+                const estadoCls = estado.toLowerCase();
+
+                return `
+                <div class="child-wrap">
+                  <article class="card" data-id="${escapeHtml(item.id)}">
+                    <div class="card-main">
+                      <div class="thumb-wrap" onclick="openLightbox('${escapeHtml(item.id)}', 'prod')">
+                        ${imgSrc ? `<img src="${imgSrc}" alt="${escapeHtml(item.nombre)}" loading="lazy" />` : '📷'}
+                      </div>
+                      <div class="card-info">
+                        <div>
+                          <div class="card-top">
+                            <div>
+                              ${item.codigo ? `<span class="code-tag" style="margin-bottom:0;">${escapeHtml(item.codigo)}</span>` : ''}
+                              <span class="estado-badge ${escapeHtml(estadoCls)}">${escapeHtml(estado)}</span>
+                            </div>
+                            <span class="sync-badge ${statusCls}">${statusTxt}</span>
+                          </div>
+                          <div class="item-name">${escapeHtml(item.nombre)}</div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="card-footer">
+                      <div class="qty-control">
+                        <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', -1)">−</button>
+                        <span>${Number(item.cantidad) || 0}</span>
+                        <button type="button" onclick="adjustQty('${escapeHtml(item.id)}', 1)">+</button>
+                      </div>
+                      <div class="card-btns">
+                        ${locSrc ? `<button type="button" class="mini-btn loc-btn" onclick="openLightbox('${escapeHtml(item.id)}', 'loc')">📍 Cartón</button>` : ''}
+                        <button type="button" class="mini-btn" onclick="openEditModal('${escapeHtml(item.id)}')">✏️</button>
+                        <button type="button" class="mini-btn del-btn" onclick="deleteItem('${escapeHtml(item.id)}')">🗑️</button>
+                      </div>
+                    </div>
+                  </article>
+                </div>`;
+              }).join('')}
             </div>
-            <div class="card-btns">
-              ${locSrc ? `<button type="button" class="mini-btn loc-btn" onclick="openLightbox('${escapeHtml(item.id)}', 'loc')">📍 Ubic.</button>` : ''}
-              <button type="button" class="mini-btn" onclick="openEditModal('${escapeHtml(item.id)}')">✏️</button>
-              <button type="button" class="mini-btn del-btn" onclick="deleteItem('${escapeHtml(item.id)}')">🗑️</button>
-            </div>
-          </div>
-        </article>`;
-      }).join('')}</div>`;
+          </div>`;
+        }
+
+        html += `</div>`;
+      }
+
+      container.innerHTML = html;
     }
 
     function renderBodegasView() {
@@ -1798,6 +2098,46 @@
       });
     }
 
+    function renderQuickCartons() {
+      const b = document.getElementById('bodegaSelect').value || bodegas[0] || 'Bodega Principal';
+      const currentUb = document.getElementById('ubicacionInput').value.trim();
+      const cartons = [...new Set(
+        items.filter(i => i.bodega === b && (i.ubicacionTexto || '').trim())
+             .map(i => i.ubicacionTexto.trim())
+      )];
+      const wrap = document.getElementById('quickCartons');
+      if (cartons.length === 0) {
+        wrap.innerHTML = '';
+        return;
+      }
+      wrap.innerHTML = cartons.map(c => `
+        <button type="button" class="quick-carton-pill ${c === currentUb ? 'active' : ''}" data-carton="${escapeHtml(c)}">
+          📦 ${escapeHtml(c)}
+        </button>
+      `).join('');
+      wrap.querySelectorAll('.quick-carton-pill').forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById('ubicacionInput').value = btn.dataset.carton;
+          renderQuickCartons();
+          updateCartonPhotoHint();
+          refreshAutoCode(false);
+        };
+      });
+    }
+
+    function updateCartonPhotoHint() {
+      const b = document.getElementById('bodegaSelect').value || '';
+      const ub = document.getElementById('ubicacionInput').value.trim();
+      const hint = document.getElementById('cartonPhotoHint');
+      if (!ub) { hint.hidden = true; return; }
+      const hasPhoto = items.some(i =>
+        i.bodega === b &&
+        (i.ubicacionTexto || '').trim().toLowerCase() === ub.toLowerCase() &&
+        (i.fotoUbicacionLocal || i.fotoUbicacionUrl)
+      );
+      hint.hidden = !hasPhoto;
+    }
+
     function refreshAutoCode(force = false) {
       if (codeEditedManually && !force) return;
       const b = document.getElementById('bodegaSelect').value || bodegas[0] || 'Bodega Principal';
@@ -1806,20 +2146,28 @@
       if (force) codeEditedManually = false;
     }
 
-    function openAddModal() {
-      document.getElementById('modalTitle').textContent = 'Nuevo producto';
+    function openAddModal(forcedBodega = null, forcedCarton = null) {
+      document.getElementById('modalTitle').textContent = 'Registrar en bodega';
       document.getElementById('editItemId').value = '';
       document.getElementById('nombreInput').value = '';
       document.getElementById('cantidadInput').value = '1';
-      document.getElementById('ubicacionInput').value = lastSelectedUbicacion;
+      document.getElementById('ubicacionInput').value = forcedCarton !== null ? forcedCarton : lastSelectedUbicacion;
       setEstadoSelection('Bueno');
       document.getElementById('saveAndNextBtn').style.display = 'block';
-      populateBodegaSelect(activeBodegaFilter !== 'TODAS' ? activeBodegaFilter : lastSelectedBodega);
+      const targetBodega = forcedBodega || (activeBodegaFilter !== 'TODAS' ? activeBodegaFilter : lastSelectedBodega);
+      ensureBodega(targetBodega);
+      populateBodegaSelect(targetBodega);
       codeEditedManually = false;
       refreshAutoCode(true);
+      renderQuickCartons();
+      updateCartonPhotoHint();
       resetPhotoUI();
       document.getElementById('itemModal').classList.add('open');
     }
+
+    window.openAddModalIn = function(bodegaName, cartonName) {
+      openAddModal(bodegaName, cartonName);
+    };
 
     window.openEditModal = function(id) {
       const item = items.find(i => i.id === id);
@@ -1835,6 +2183,8 @@
       document.getElementById('saveAndNextBtn').style.display = 'none';
       ensureBodega(item.bodega);
       populateBodegaSelect(item.bodega);
+      renderQuickCartons();
+      updateCartonPhotoHint();
       resetPhotoUI();
 
       formProdExistingUrl = item.fotoProductoUrl || '';
@@ -1935,6 +2285,8 @@
         setEstadoSelection('Bueno');
         codeEditedManually = false;
         refreshAutoCode(true);
+        renderQuickCartons();
+        updateCartonPhotoHint();
         resetPhotoUI();
         document.getElementById('nombreInput').focus();
       } else {
@@ -2036,7 +2388,7 @@
     // EVENTOS E INICIALIZACIÓN
     // =========================================================================
     function bindEvents() {
-      document.getElementById('openAddModalBtn').onclick = openAddModal;
+      document.getElementById('openAddModalBtn').onclick = () => openAddModal();
       document.getElementById('closeItemModal').onclick = closeItemModal;
       document.getElementById('openCloudBtn').onclick = openCloudModal;
       document.getElementById('bannerConnectBtn').onclick = openCloudModal;
@@ -2085,8 +2437,16 @@
       });
 
       // Regenerar código automáticamente al cambiar bodega o cartón
-      document.getElementById('bodegaSelect').onchange = () => refreshAutoCode(false);
-      document.getElementById('ubicacionInput').oninput = () => refreshAutoCode(false);
+      document.getElementById('bodegaSelect').onchange = () => {
+        renderQuickCartons();
+        updateCartonPhotoHint();
+        refreshAutoCode(false);
+      };
+      document.getElementById('ubicacionInput').oninput = () => {
+        renderQuickCartons();
+        updateCartonPhotoHint();
+        refreshAutoCode(false);
+      };
       document.getElementById('codigoInput').oninput = () => { codeEditedManually = true; };
       document.getElementById('regenCodeBtn').onclick = () => refreshAutoCode(true);
 
