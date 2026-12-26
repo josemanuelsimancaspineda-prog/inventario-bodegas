@@ -368,6 +368,39 @@
     .estado-badge.medio { background: #fef3c7; color: #b45309; }
     .estado-badge.regular { background: #fee2e2; color: #b91c1c; }
 
+    .code-tag {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 2px 7px;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      letter-spacing: 0.3px;
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .switch-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     .estado-selector {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -950,9 +983,12 @@
           <button class="btn-outline-accent" id="exportCsvBtn">📥 Excel (CSV)</button>
           <button class="btn-secondary" id="printPdfBtn">🖨️ Imprimir / PDF</button>
         </div>
-        <div style="margin-top: 10px;" id="openSheetWrap" hidden>
+        <div style="margin-top: 10px; display:flex; flex-direction:column; gap:8px;" id="openSheetWrap" hidden>
           <a id="openSheetLink" href="#" target="_blank" rel="noopener" class="btn-primary" style="display:block; text-align:center; text-decoration:none;">
             📗 Abrir mi Google Sheets
+          </a>
+          <a id="openDriveLink" href="#" target="_blank" rel="noopener" class="btn-outline-accent" style="display:none; text-align:center; text-decoration:none;">
+            📁 Abrir carpeta de fotos en Drive
           </a>
         </div>
       </div>
@@ -1003,6 +1039,20 @@
           <div class="row-inline">
             <select id="bodegaSelect" style="flex:1;"></select>
             <button type="button" class="btn-secondary" id="quickAddBodegaBtn">+ Nueva</button>
+          </div>
+        </div>
+
+        <!-- CONTENEDOR / CARTÓN Y CÓDIGO AUTOMÁTICO -->
+        <div class="field">
+          <label for="ubicacionInput">Contenedor / Cartón / Ubicación (opcional)</label>
+          <input type="text" id="ubicacionInput" placeholder="Ej. C01, Cartón 3, Estante A-2..." autocomplete="off" />
+        </div>
+
+        <div class="field">
+          <label for="codigoInput">Código del producto (automático, editable)</label>
+          <div class="row-inline">
+            <input type="text" id="codigoInput" style="flex:1; font-family:ui-monospace,Consolas,monospace; font-weight:700;" placeholder="B01-0001" autocomplete="off" />
+            <button type="button" class="btn-secondary" id="regenCodeBtn" title="Regenerar código">🔄</button>
           </div>
         </div>
 
@@ -1062,12 +1112,6 @@
           </div>
         </div>
 
-        <!-- UBICACIÓN TEXTO OPCIONAL -->
-        <div class="field">
-          <label for="ubicacionInput">Referencia de ubicación (opcional)</label>
-          <input type="text" id="ubicacionInput" placeholder="Ej. Estante 3, nivel medio, caja azul..." autocomplete="off" />
-        </div>
-
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:16px;">
           <button type="submit" class="btn-primary" id="saveBtn">Guardar producto</button>
           <button type="button" class="btn-outline-accent" id="saveAndNextBtn">Guardar y agregar otro +</button>
@@ -1093,6 +1137,14 @@
         <label for="scriptUrlInput">URL de Google Apps Script (/exec)</label>
         <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
       </div>
+
+      <label class="switch-row">
+        <div>
+          <strong>Ahorro de datos móviles</strong>
+          <div style="font-size:12px; color:var(--muted);">Solo subir a Drive cuando yo toque "Sincronizar" (ideal para usar en Wi-Fi)</div>
+        </div>
+        <input type="checkbox" id="manualSyncToggle" checked />
+      </label>
 
       <div style="display:flex; flex-direction:column; gap:8px;">
         <button class="btn-primary" id="saveCloudBtn">Guardar y sincronizar ahora</button>
@@ -1136,10 +1188,14 @@
     let bodegas = JSON.parse(localStorage.getItem('inv_bodegas') || '["Bodega Principal", "Bodega 2"]');
     let activeBodegaFilter = 'TODAS';
     let lastSelectedBodega = localStorage.getItem('inv_last_bodega') || bodegas[0] || 'Bodega Principal';
+    let lastSelectedUbicacion = localStorage.getItem('inv_last_ubicacion') || '';
     let scriptUrl = localStorage.getItem('inv_script_url') || DEFAULT_SCRIPT_URL;
     let sheetUrl = localStorage.getItem('inv_sheet_url') || '';
+    let folderUrl = localStorage.getItem('inv_folder_url') || '';
+    let manualSyncOnly = localStorage.getItem('inv_manual_sync') !== 'false';
     let pendingDeletes = JSON.parse(localStorage.getItem('inv_pending_deletes') || '[]');
     let isSyncing = false;
+    let codeEditedManually = false;
 
     // Estado temporal de fotos en el formulario
     let formProdBase64 = '';
@@ -1230,6 +1286,37 @@
     }
 
     /**
+     * Genera un código jerárquico único: B01-C03-0001 (o B01-0001 si no hay cartón)
+     */
+    function generateNextCode(bodegaName, ubicacionTexto) {
+      const bIdx = Math.max(0, bodegas.indexOf(bodegaName)) + 1;
+      const bPrefix = 'B' + String(bIdx).padStart(2, '0');
+
+      let cPrefix = '';
+      const ub = (ubicacionTexto || '').trim();
+      if (ub) {
+        const m = ub.match(/([a-zA-Z]+)?\s*(\d+)/);
+        if (m) {
+          const letter = (m[1] ? m[1][0] : 'C').toUpperCase();
+          cPrefix = letter + String(parseInt(m[2], 10)).padStart(2, '0');
+        } else {
+          cPrefix = ub.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+            .replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4);
+        }
+      }
+
+      const base = cPrefix ? `${bPrefix}-${cPrefix}` : bPrefix;
+      const existingNums = items
+        .map(i => i.codigo || '')
+        .filter(c => c.startsWith(base + '-'))
+        .map(c => parseInt(c.slice(base.length + 1), 10))
+        .filter(n => !isNaN(n));
+
+      const nextNum = (existingNums.length ? Math.max(...existingNums) : 0) + 1;
+      return `${base}-${String(nextNum).padStart(4, '0')}`;
+    }
+
+    /**
      * Comprime una imagen seleccionada/capturada por cámara usando Canvas (máx 1000px, JPEG 0.74)
      */
     function compressImage(file, maxSide = 1000, quality = 0.74) {
@@ -1273,6 +1360,7 @@
       const banner = document.getElementById('cloudBanner');
       const openSheetWrap = document.getElementById('openSheetWrap');
       const openSheetLink = document.getElementById('openSheetLink');
+      const openDriveLink = document.getElementById('openDriveLink');
 
       const pendingCount = items.filter(i => i.syncStatus === 'pending').length + pendingDeletes.length;
 
@@ -1287,12 +1375,18 @@
           openSheetWrap.hidden = false;
           openSheetLink.href = sheetUrl;
         }
+        if (folderUrl) {
+          openDriveLink.style.display = 'block';
+          openDriveLink.href = folderUrl;
+        }
         if (pendingCount > 0) {
           dot.className = 'status-dot pending';
-          statusText.textContent = `${pendingCount} cambio(s) pendiente(s) por subir`;
+          statusText.textContent = manualSyncOnly
+            ? `${pendingCount} pendiente(s) · Toca Sincronizar en Wi-Fi`
+            : `${pendingCount} cambio(s) pendiente(s) por subir`;
         } else {
           dot.className = 'status-dot cloud';
-          statusText.textContent = navigator.onLine ? 'Conectado a Google Sheets' : 'Sin señal (guardado local)';
+          statusText.textContent = manualSyncOnly ? 'Drive listo (modo ahorro datos)' : (navigator.onLine ? 'Conectado a Google Drive' : 'Sin señal (guardado local)');
         }
       }
     }
@@ -1303,14 +1397,17 @@
         action: 'upsert',
         item: {
           id: item.id,
+          codigo: item.codigo || '',
           createdAt: item.createdAt,
           bodega: item.bodega,
           nombre: item.nombre,
           cantidad: item.cantidad,
           estado: item.estado || 'Bueno',
           ubicacionTexto: item.ubicacionTexto || '',
+          fotoProductoNombre: item.fotoProductoNombre || '',
           fotoProductoUrl: item.fotoProductoUrl || '',
           fotoProductoDrive: item.fotoProductoDrive || '',
+          fotoUbicacionNombre: item.fotoUbicacionNombre || '',
           fotoUbicacionUrl: item.fotoUbicacionUrl || '',
           fotoUbicacionDrive: item.fotoUbicacionDrive || '',
           fotoProductoBase64: item.fotoProductoBase64 || '',
@@ -1329,8 +1426,11 @@
       // Actualizar registro local con URLs de Drive y marcar como sincronizado
       const updated = {
         ...item,
+        codigo: data.item.codigo || item.codigo || '',
+        fotoProductoNombre: data.item.fotoProductoNombre || item.fotoProductoNombre || '',
         fotoProductoUrl: data.item.fotoProductoUrl || item.fotoProductoUrl || '',
         fotoProductoDrive: data.item.fotoProductoDrive || item.fotoProductoDrive || '',
+        fotoUbicacionNombre: data.item.fotoUbicacionNombre || item.fotoUbicacionNombre || '',
         fotoUbicacionUrl: data.item.fotoUbicacionUrl || item.fotoUbicacionUrl || '',
         fotoUbicacionDrive: data.item.fotoUbicacionDrive || item.fotoUbicacionDrive || '',
         fotoProductoBase64: '',
@@ -1401,6 +1501,10 @@
         if (data.sheetUrl) {
           sheetUrl = data.sheetUrl;
           localStorage.setItem('inv_sheet_url', sheetUrl);
+        }
+        if (data.folderUrl) {
+          folderUrl = data.folderUrl;
+          localStorage.setItem('inv_folder_url', folderUrl);
         }
 
         const localById = new Map(items.map(i => [i.id, i]));
@@ -1489,6 +1593,7 @@
         if (!matchBodega) return false;
         if (!q) return true;
         return (
+          (item.codigo || '').toLowerCase().includes(q) ||
           (item.nombre || '').toLowerCase().includes(q) ||
           (item.bodega || '').toLowerCase().includes(q) ||
           (item.estado || '').toLowerCase().includes(q) ||
@@ -1541,6 +1646,7 @@
                   </div>
                   <span class="sync-badge ${statusCls}">${statusTxt}</span>
                 </div>
+                ${item.codigo ? `<div class="code-tag">${escapeHtml(item.codigo)}</div>` : ''}
                 <div class="item-name">${escapeHtml(item.nombre)}</div>
                 <p class="item-loc">${item.ubicacionTexto ? '📍 ' + escapeHtml(item.ubicacionTexto) : (locSrc ? '📍 Foto de ubicación guardada' : 'Sin ubicación detallada')}</p>
               </div>
@@ -1597,7 +1703,7 @@
       item.syncStatus = scriptUrl ? 'pending' : 'local';
       await dbPut(item);
       renderAll();
-      if (scriptUrl && navigator.onLine) {
+      if (scriptUrl && !manualSyncOnly && navigator.onLine) {
         pushItemToCloud(item).then(() => renderAll()).catch(() => updateCloudUI());
       }
     };
@@ -1612,7 +1718,7 @@
       if (scriptUrl) {
         pendingDeletes.push(id);
         localStorage.setItem('inv_pending_deletes', JSON.stringify(pendingDeletes));
-        syncAll(true);
+        if (!manualSyncOnly) syncAll(true);
       }
       renderAll();
       showToast('Producto eliminado');
@@ -1692,15 +1798,25 @@
       });
     }
 
+    function refreshAutoCode(force = false) {
+      if (codeEditedManually && !force) return;
+      const b = document.getElementById('bodegaSelect').value || bodegas[0] || 'Bodega Principal';
+      const ub = document.getElementById('ubicacionInput').value || '';
+      document.getElementById('codigoInput').value = generateNextCode(b, ub);
+      if (force) codeEditedManually = false;
+    }
+
     function openAddModal() {
       document.getElementById('modalTitle').textContent = 'Nuevo producto';
       document.getElementById('editItemId').value = '';
       document.getElementById('nombreInput').value = '';
       document.getElementById('cantidadInput').value = '1';
-      document.getElementById('ubicacionInput').value = '';
+      document.getElementById('ubicacionInput').value = lastSelectedUbicacion;
       setEstadoSelection('Bueno');
       document.getElementById('saveAndNextBtn').style.display = 'block';
       populateBodegaSelect(activeBodegaFilter !== 'TODAS' ? activeBodegaFilter : lastSelectedBodega);
+      codeEditedManually = false;
+      refreshAutoCode(true);
       resetPhotoUI();
       document.getElementById('itemModal').classList.add('open');
     }
@@ -1713,6 +1829,8 @@
       document.getElementById('nombreInput').value = item.nombre;
       document.getElementById('cantidadInput').value = item.cantidad;
       document.getElementById('ubicacionInput').value = item.ubicacionTexto || '';
+      document.getElementById('codigoInput').value = item.codigo || generateNextCode(item.bodega, item.ubicacionTexto);
+      codeEditedManually = true;
       setEstadoSelection(item.estado || 'Bueno');
       document.getElementById('saveAndNextBtn').style.display = 'none';
       ensureBodega(item.bodega);
@@ -1765,21 +1883,27 @@
       const cantidad = Math.max(0, parseInt(document.getElementById('cantidadInput').value, 10) || 0);
       const estado = document.getElementById('estadoInput').value || 'Bueno';
       const ubicacionTexto = document.getElementById('ubicacionInput').value.trim();
+      const codigo = document.getElementById('codigoInput').value.trim() || generateNextCode(bodega, ubicacionTexto);
       const editId = document.getElementById('editItemId').value;
 
       lastSelectedBodega = bodega;
       localStorage.setItem('inv_last_bodega', bodega);
+      lastSelectedUbicacion = ubicacionTexto;
+      localStorage.setItem('inv_last_ubicacion', ubicacionTexto);
 
       const existing = editId ? items.find(i => i.id === editId) : null;
 
       const record = {
         id: editId || uid(),
+        codigo,
         createdAt: existing ? existing.createdAt : new Date().toISOString(),
         bodega,
         nombre,
         cantidad,
         estado,
         ubicacionTexto,
+        fotoProductoNombre: formProdBase64 ? '' : (existing ? existing.fotoProductoNombre || '' : ''),
+        fotoUbicacionNombre: formLocBase64 ? '' : (existing ? existing.fotoUbicacionNombre || '' : ''),
         fotoProductoLocal: formProdBase64 || (existing && formProdExistingUrl === existing.fotoProductoUrl ? existing.fotoProductoLocal : '') || '',
         fotoUbicacionLocal: formLocBase64 || (existing && formLocExistingUrl === existing.fotoUbicacionUrl ? existing.fotoUbicacionLocal : '') || '',
         fotoProductoBase64: formProdBase64 || '',
@@ -1797,20 +1921,27 @@
       else items.unshift(record);
 
       renderAll();
-      showToast(scriptUrl ? 'Guardado · Subiendo a Google Sheets...' : '✅ Guardado en el dispositivo');
+      if (!scriptUrl) {
+        showToast(`✅ ${codigo} guardado en el dispositivo`);
+      } else if (manualSyncOnly) {
+        showToast(`✅ ${codigo} guardado (toca Sincronizar en Wi-Fi)`);
+      } else {
+        showToast(`Guardado ${codigo} · Subiendo a Drive...`);
+      }
 
       if (keepOpenForNext) {
         document.getElementById('nombreInput').value = '';
         document.getElementById('cantidadInput').value = '1';
-        document.getElementById('ubicacionInput').value = '';
         setEstadoSelection('Bueno');
+        codeEditedManually = false;
+        refreshAutoCode(true);
         resetPhotoUI();
         document.getElementById('nombreInput').focus();
       } else {
         closeItemModal();
       }
 
-      if (scriptUrl && navigator.onLine) {
+      if (scriptUrl && !manualSyncOnly && navigator.onLine) {
         pushItemToCloud(record)
           .then(() => { renderAll(); showToast('☁️ Guardado en Google Sheets y Drive'); })
           .catch(() => { updateCloudUI(); showToast('Guardado local (se subirá al sincronizar)'); });
@@ -1822,16 +1953,19 @@
     // =========================================================================
     function exportCSV() {
       if (items.length === 0) { showToast('No hay productos para exportar'); return; }
-      const headers = ['Bodega', 'Nombre', 'Cantidad', 'Estado', 'Ubicacion', 'Fecha', 'Foto_Producto', 'Foto_Ubicacion'];
-      const sorted = [...items].sort((a, b) => (a.bodega || '').localeCompare(b.bodega || '') || (a.nombre || '').localeCompare(b.nombre || ''));
+      const headers = ['Codigo', 'Bodega', 'Contenedor_Carton', 'Nombre', 'Cantidad', 'Estado', 'Fecha', 'Archivo_Foto_Producto', 'Foto_Producto', 'Archivo_Foto_Ubicacion', 'Foto_Ubicacion'];
+      const sorted = [...items].sort((a, b) => (a.bodega || '').localeCompare(b.bodega || '') || (a.codigo || '').localeCompare(b.codigo || ''));
       const rows = sorted.map(i => [
+        i.codigo || '',
         i.bodega || '',
+        i.ubicacionTexto || '',
         i.nombre || '',
         i.cantidad ?? 0,
         i.estado || 'Bueno',
-        i.ubicacionTexto || '',
         i.createdAt ? i.createdAt.slice(0, 10) : '',
+        i.fotoProductoNombre || '',
         i.fotoProductoDrive || i.fotoProductoUrl || '',
+        i.fotoUbicacionNombre || '',
         i.fotoUbicacionDrive || i.fotoUbicacionUrl || ''
       ].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
 
@@ -1890,6 +2024,7 @@
 
     function openCloudModal() {
       document.getElementById('scriptUrlInput').value = scriptUrl || '';
+      document.getElementById('manualSyncToggle').checked = manualSyncOnly;
       document.getElementById('cloudModal').classList.add('open');
     }
 
@@ -1949,6 +2084,19 @@
         btn.onclick = () => setEstadoSelection(btn.dataset.estado);
       });
 
+      // Regenerar código automáticamente al cambiar bodega o cartón
+      document.getElementById('bodegaSelect').onchange = () => refreshAutoCode(false);
+      document.getElementById('ubicacionInput').oninput = () => refreshAutoCode(false);
+      document.getElementById('codigoInput').oninput = () => { codeEditedManually = true; };
+      document.getElementById('regenCodeBtn').onclick = () => refreshAutoCode(true);
+
+      // Interruptor ahorro de datos móviles
+      document.getElementById('manualSyncToggle').onchange = (e) => {
+        manualSyncOnly = e.target.checked;
+        localStorage.setItem('inv_manual_sync', manualSyncOnly ? 'true' : 'false');
+        updateCloudUI();
+      };
+
       // Nueva bodega rápida
       document.getElementById('quickAddBodegaBtn').onclick = () => {
         const name = prompt('Nombre de la nueva bodega:');
@@ -1981,6 +2129,8 @@
       // Guardar URL de Google Apps Script
       document.getElementById('saveCloudBtn').onclick = () => {
         const url = document.getElementById('scriptUrlInput').value.trim();
+        manualSyncOnly = document.getElementById('manualSyncToggle').checked;
+        localStorage.setItem('inv_manual_sync', manualSyncOnly ? 'true' : 'false');
         if (!url || !url.startsWith('https://script.google.com/')) {
           showToast('Pega una URL válida de script.google.com');
           return;
@@ -1991,6 +2141,7 @@
         items.forEach(async i => {
           if (i.syncStatus === 'local') {
             i.syncStatus = 'pending';
+            if (!i.codigo) i.codigo = generateNextCode(i.bodega, i.ubicacionTexto);
             if (i.fotoProductoLocal && !i.fotoProductoUrl) i.fotoProductoBase64 = i.fotoProductoLocal;
             if (i.fotoUbicacionLocal && !i.fotoUbicacionUrl) i.fotoUbicacionBase64 = i.fotoUbicacionLocal;
             await dbPut(i);
@@ -2026,10 +2177,10 @@
         if (e.target.id === 'lightbox') document.getElementById('lightbox').classList.remove('open');
       };
 
-      // Auto-sincronizar cuando vuelve internet
+      // Auto-sincronizar cuando vuelve internet (solo si el ahorro de datos está desactivado)
       window.addEventListener('online', () => {
         updateCloudUI();
-        if (scriptUrl) syncAll(true);
+        if (scriptUrl && !manualSyncOnly) syncAll(true);
       });
       window.addEventListener('offline', updateCloudUI);
     }
@@ -2045,7 +2196,7 @@
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
 
-      if (scriptUrl && navigator.onLine) {
+      if (scriptUrl && !manualSyncOnly && navigator.onLine) {
         syncAll(true);
       }
     }
