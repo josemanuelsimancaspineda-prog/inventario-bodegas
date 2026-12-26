@@ -356,6 +356,51 @@
     .sync-badge.pending { background: var(--warn-soft); color: var(--warn); }
     .sync-badge.local { background: #e2e8f0; color: #475569; }
 
+    .estado-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-left: 4px;
+    }
+    .estado-badge.bueno { background: #dcfce7; color: #15803d; }
+    .estado-badge.medio { background: #fef3c7; color: #b45309; }
+    .estado-badge.regular { background: #fee2e2; color: #b91c1c; }
+
+    .estado-selector {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .estado-opt {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 11px 8px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .estado-opt.active[data-estado="Bueno"] {
+      background: #dcfce7;
+      border-color: #16a34a;
+      color: #15803d;
+    }
+    .estado-opt.active[data-estado="Medio"] {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #b45309;
+    }
+    .estado-opt.active[data-estado="Regular"] {
+      background: #fee2e2;
+      border-color: #dc2626;
+      color: #b91c1c;
+    }
+
     .item-name {
       font-size: 16px;
       font-weight: 700;
@@ -1006,6 +1051,17 @@
           </div>
         </div>
 
+        <!-- ESTADO DEL PRODUCTO -->
+        <div class="field">
+          <label>Estado del producto</label>
+          <input type="hidden" id="estadoInput" value="Bueno" />
+          <div class="estado-selector" id="estadoSelector">
+            <button type="button" class="estado-opt active" data-estado="Bueno">🟢 Bueno</button>
+            <button type="button" class="estado-opt" data-estado="Medio">🟡 Medio</button>
+            <button type="button" class="estado-opt" data-estado="Regular">🔴 Regular</button>
+          </div>
+        </div>
+
         <!-- UBICACIÓN TEXTO OPCIONAL -->
         <div class="field">
           <label for="ubicacionInput">Referencia de ubicación (opcional)</label>
@@ -1251,6 +1307,7 @@
           bodega: item.bodega,
           nombre: item.nombre,
           cantidad: item.cantidad,
+          estado: item.estado || 'Bueno',
           ubicacionTexto: item.ubicacionTexto || '',
           fotoProductoUrl: item.fotoProductoUrl || '',
           fotoProductoDrive: item.fotoProductoDrive || '',
@@ -1434,6 +1491,7 @@
         return (
           (item.nombre || '').toLowerCase().includes(q) ||
           (item.bodega || '').toLowerCase().includes(q) ||
+          (item.estado || '').toLowerCase().includes(q) ||
           (item.ubicacionTexto || '').toLowerCase().includes(q)
         );
       });
@@ -1465,6 +1523,8 @@
         const locSrc = item.fotoUbicacionLocal || item.fotoUbicacionUrl || '';
         const statusCls = !scriptUrl ? 'local' : (item.syncStatus === 'synced' ? 'synced' : 'pending');
         const statusTxt = !scriptUrl ? 'Local' : (item.syncStatus === 'synced' ? 'En nube' : 'Pendiente');
+        const estado = item.estado || 'Bueno';
+        const estadoCls = estado.toLowerCase();
 
         return `
         <article class="card" data-id="${escapeHtml(item.id)}">
@@ -1475,7 +1535,10 @@
             <div class="card-info">
               <div>
                 <div class="card-top">
-                  <span class="bodega-tag">${escapeHtml(item.bodega)}</span>
+                  <div>
+                    <span class="bodega-tag">${escapeHtml(item.bodega)}</span>
+                    <span class="estado-badge ${escapeHtml(estadoCls)}">${escapeHtml(estado)}</span>
+                  </div>
                   <span class="sync-badge ${statusCls}">${statusTxt}</span>
                 </div>
                 <div class="item-name">${escapeHtml(item.nombre)}</div>
@@ -1621,12 +1684,21 @@
       }
     }
 
+    function setEstadoSelection(val) {
+      const estado = ['Bueno', 'Medio', 'Regular'].includes(val) ? val : 'Bueno';
+      document.getElementById('estadoInput').value = estado;
+      document.querySelectorAll('#estadoSelector .estado-opt').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.estado === estado);
+      });
+    }
+
     function openAddModal() {
       document.getElementById('modalTitle').textContent = 'Nuevo producto';
       document.getElementById('editItemId').value = '';
       document.getElementById('nombreInput').value = '';
       document.getElementById('cantidadInput').value = '1';
       document.getElementById('ubicacionInput').value = '';
+      setEstadoSelection('Bueno');
       document.getElementById('saveAndNextBtn').style.display = 'block';
       populateBodegaSelect(activeBodegaFilter !== 'TODAS' ? activeBodegaFilter : lastSelectedBodega);
       resetPhotoUI();
@@ -1641,6 +1713,7 @@
       document.getElementById('nombreInput').value = item.nombre;
       document.getElementById('cantidadInput').value = item.cantidad;
       document.getElementById('ubicacionInput').value = item.ubicacionTexto || '';
+      setEstadoSelection(item.estado || 'Bueno');
       document.getElementById('saveAndNextBtn').style.display = 'none';
       ensureBodega(item.bodega);
       populateBodegaSelect(item.bodega);
@@ -1690,6 +1763,7 @@
 
       const bodega = document.getElementById('bodegaSelect').value || 'Bodega Principal';
       const cantidad = Math.max(0, parseInt(document.getElementById('cantidadInput').value, 10) || 0);
+      const estado = document.getElementById('estadoInput').value || 'Bueno';
       const ubicacionTexto = document.getElementById('ubicacionInput').value.trim();
       const editId = document.getElementById('editItemId').value;
 
@@ -1704,6 +1778,7 @@
         bodega,
         nombre,
         cantidad,
+        estado,
         ubicacionTexto,
         fotoProductoLocal: formProdBase64 || (existing && formProdExistingUrl === existing.fotoProductoUrl ? existing.fotoProductoLocal : '') || '',
         fotoUbicacionLocal: formLocBase64 || (existing && formLocExistingUrl === existing.fotoUbicacionUrl ? existing.fotoUbicacionLocal : '') || '',
@@ -1728,6 +1803,7 @@
         document.getElementById('nombreInput').value = '';
         document.getElementById('cantidadInput').value = '1';
         document.getElementById('ubicacionInput').value = '';
+        setEstadoSelection('Bueno');
         resetPhotoUI();
         document.getElementById('nombreInput').focus();
       } else {
@@ -1746,12 +1822,13 @@
     // =========================================================================
     function exportCSV() {
       if (items.length === 0) { showToast('No hay productos para exportar'); return; }
-      const headers = ['Bodega', 'Nombre', 'Cantidad', 'Ubicacion', 'Fecha', 'Foto_Producto', 'Foto_Ubicacion'];
+      const headers = ['Bodega', 'Nombre', 'Cantidad', 'Estado', 'Ubicacion', 'Fecha', 'Foto_Producto', 'Foto_Ubicacion'];
       const sorted = [...items].sort((a, b) => (a.bodega || '').localeCompare(b.bodega || '') || (a.nombre || '').localeCompare(b.nombre || ''));
       const rows = sorted.map(i => [
         i.bodega || '',
         i.nombre || '',
         i.cantidad ?? 0,
+        i.estado || 'Bueno',
         i.ubicacionTexto || '',
         i.createdAt ? i.createdAt.slice(0, 10) : '',
         i.fotoProductoDrive || i.fotoProductoUrl || '',
@@ -1866,6 +1943,11 @@
         const inp = document.getElementById('cantidadInput');
         inp.value = (parseInt(inp.value, 10) || 0) + 1;
       };
+
+      // Estado del producto
+      document.querySelectorAll('#estadoSelector .estado-opt').forEach(btn => {
+        btn.onclick = () => setEstadoSelection(btn.dataset.estado);
+      });
 
       // Nueva bodega rápida
       document.getElementById('quickAddBodegaBtn').onclick = () => {
